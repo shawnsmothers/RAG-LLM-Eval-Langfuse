@@ -52,4 +52,8 @@ Activate with `.\.llmeval\Scripts\Activate.ps1` or replace `python` with `.\.llm
 
 The evaluation reports keyword coverage, tool accuracy, ROUGE, length penalty, context precision and recall, toxicity, correctness and relevance. A case passes with correctness of at least 0.8 and the expected tool selection. The runner exits with code 1 if fewer than 80% of cases pass. Generated results, local indexes and credentials stay out of Git.
 
-The workflow in `github/workflows/` is a draft outside the GitHub Actions discovery directory. Run the evaluation locally.
+## GitHub Actions
+
+[CI runs](https://github.com/shawnsmothers/RAG-LLM-Eval-Langfuse/actions/workflows/ci.yml) start on pushes, pull requests and manual dispatch. Open a run and expand the **eval** job to inspect each step.
+
+The tracing test uses a mocked model. To run the live evaluation as well, add `OPENAI_API_KEY` under **Settings → Secrets and variables → Actions**. Live runs incur API charges and disable Langfuse export. Without the secret, including on fork pull requests, CI reports a warning and skips the live step. A green offline check alone does not establish the 80% evaluation pass rate.
