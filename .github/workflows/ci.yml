@@ -52,4 +52,16 @@ jobs:
           # and the client no-ops instead of erroring. The eval metrics and
           # pass/fail gate below run fully either way.
           LANGFUSE_TRACING_ENABLED: "false"
-        run: python eval/run_eval.py
+        shell: python
+        run: |
+          import os
+          import sys
+
+          key = os.environ["OPENAI_API_KEY"].strip()
+          if len(key) >= 2 and key[0] == key[-1] and key[0] in ("'", '"'):
+              key = key[1:-1].strip()
+          if not key or not key.isascii() or not key.isprintable() or any(c.isspace() for c in key):
+              sys.exit("::error::Invalid OPENAI_API_KEY formatting. Save the raw key as one line in Actions secrets.")
+          print(f"::add-mask::{key}", flush=True)
+          os.environ["OPENAI_API_KEY"] = key
+          os.execv(sys.executable, [sys.executable, "-u", "eval/run_eval.py"])
